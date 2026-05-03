@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vålerenga vs KFUM — Kampanalyse</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --v: #1a3a8a;
+  --vl: #2a5ac0;
+  --vb: #6a9fe8;
+  --r: #8a1a1a;
+  --rl: #c03030;
+  --rb: #ff6060;
+  --bg: #0a0a0a;
+  --bg2: #111;
+  --bg3: #161616;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.04);
+  --text: #ffffff;
+  --text2: #c8d4e8;
+  --text3: #7888aa;
+  --text4: #4b5874;
+  --gold: #f5c842;
+  --warn: #f06a3d;
+  --green: #4dbb74;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; font-size: 15px; line-height: 1.6; }
+
+nav { position: sticky; top: 0; z-index: 100; background: rgba(10,10,10,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 32px; height: 54px; }
+.nav-brand { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text4); margin-right: 28px; white-space: nowrap; flex-shrink: 0; }
+.nav-tabs { display: flex; overflow-x: auto; gap: 0; }
+.nav-tab { background: none; border: none; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); padding: 0 14px; height: 54px; border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s; white-space: nowrap; }
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--text); border-bottom-color: var(--rb); }
+
+.hero { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 52px 48px 44px; }
+.hero-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 32px; }
+.hero-team { display: flex; flex-direction: column; gap: 6px; }
+.hero-team.right { align-items: flex-end; text-align: right; }
+.hero-team-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text4); }
+.hero-name { font-family: 'Barlow Condensed', sans-serif; font-size: 52px; font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: 0.02em; }
+.hero-name.v { color: var(--vb); }
+.hero-name.r { color: var(--rb); }
+.hero-record { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: var(--text3); }
+.hero-sub { font-size: 13px; color: var(--text4); }
+.hero-form { display: flex; gap: 6px; margin-top: 6px; }
+.hero-form.right { justify-content: flex-end; }
+.form-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 800; }
+.form-dot.W { background: var(--green); color: #000; }
+.form-dot.D { background: var(--text4); color: var(--text); }
+.form-dot.L { background: #882020; color: var(--text); }
+.hero-center { text-align: center; }
+.hero-vs { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; color: var(--text4); line-height: 1; }
+.hero-date { font-size: 13px; color: var(--text2); margin-top: 8px; }
+.hero-comp { font-size: 12px; color: var(--text4); margin-top: 2px; }
+
+.content { max-width: 1080px; margin: 0 auto; padding: 0 48px 80px; }
+.section { padding-top: 52px; display: none; }
+.section.active { display: block; }
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.section-sub { font-size: 13px; color: var(--text3); margin-bottom: 32px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
+.stat-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text4); margin-bottom: 12px; }
+.stat-card-vals { display: flex; align-items: center; justify-content: space-between; }
+.stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 900; line-height: 1; }
+.stat-num.v { color: var(--vb); }
+.stat-num.r { color: var(--rb); }
+.stat-num.warn { color: var(--warn); }
+.stat-num.green { color: var(--green); }
+.stat-sub { font-size: 11px; color: var(--text4); margin-top: 2px; }
+.stat-dash { font-size: 20px; color: var(--text4); }
+.stat-side { text-align: center; }
+
+.duel-table { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 24px 28px; margin-bottom: 24px; }
+.duel-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+.duel-team-v { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--vb); }
+.duel-team-r { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rb); }
+.duel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.duel-val-v { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--vb); width: 70px; text-align: right; flex-shrink: 0; }
+.duel-val-r { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--rb); width: 70px; text-align: left; flex-shrink: 0; }
+.duel-mid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.duel-metric-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); }
+.duel-bar-track { width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; position: relative; }
+.duel-bar-v { position: absolute; left: 0; top: 0; height: 4px; background: var(--vl); border-radius: 2px 0 0 2px; }
+.duel-bar-r { position: absolute; right: 0; top: 0; height: 4px; background: var(--rl); border-radius: 0 2px 2px 0; opacity: 0.8; }
+
+.obs-box { background: var(--bg3); border: 1px solid var(--border); border-left: 3px solid var(--vb); border-radius: 4px; padding: 16px 20px; margin-bottom: 24px; }
+.obs-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--vb); margin-bottom: 6px; }
+.obs-text { font-size: 14px; color: var(--text2); line-height: 1.65; }
+.obs-text strong { color: var(--text); }
+
+.chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin-bottom: 24px; }
+.chart-card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); margin-bottom: 16px; }
+.chart-wrap { position: relative; height: 220px; }
+
+.h2h-match { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; }
+.h2h-meta { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text4); margin-bottom: 4px; }
+.h2h-title { font-size: 15px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+.h2h-stats { font-size: 12px; color: var(--text4); }
+.h2h-score { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 900; }
+.h2h-score.vif { color: var(--vb); }
+.h2h-score.kfum { color: var(--rb); }
+.h2h-score.draw { color: var(--text3); }
+
+.taktisk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+.taktisk-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
+.taktisk-num { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text4); margin-bottom: 4px; }
+.taktisk-title { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; color: var(--rb); margin-bottom: 8px; }
+.taktisk-stat { font-size: 11px; font-weight: 700; color: var(--text3); letter-spacing: 0.06em; margin-bottom: 8px; }
+.taktisk-body { font-size: 13px; color: var(--text3); line-height: 1.6; }
+.taktisk-body strong { color: var(--text2); }
+
+.verdict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.verdict-card { border-radius: 6px; padding: 22px; }
+.verdict-card.a { background: rgba(138,26,26,0.15); border: 1px solid rgba(192,48,48,0.3); }
+.verdict-card.b { background: rgba(26,58,138,0.2); border: 1px solid rgba(106,159,232,0.25); }
+.verdict-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text4); margin-bottom: 6px; }
+.verdict-card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; }
+.verdict-card-title.a { color: var(--rb); }
+.verdict-card-title.b { color: var(--vb); }
+.verdict-card-body { font-size: 13px; color: var(--text3); line-height: 1.6; }
+.verdict-card-body strong { color: var(--text2); }
+.verdict-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.verdict-stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px; text-align: center; }
+.verdict-stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 42px; font-weight: 900; color: var(--vb); line-height: 1; }
+.verdict-stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); margin-top: 4px; }
+.verdict-stat-sub { font-size: 11px; color: var(--text4); margin-top: 2px; }
+.konklusjon-box { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 4px; padding: 20px 24px; margin-bottom: 24px; }
+.konklusjon-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.konklusjon-text { font-size: 15px; color: var(--text2); line-height: 1.7; }
+.konklusjon-text strong { color: var(--text); }
+.verdict-cta { text-align: center; padding: 28px 0 16px; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); }
+footer { text-align: center; padding: 24px 0 48px; font-size: 12px; color: var(--text4); border-top: 1px solid var(--border); margin-top: 48px; }
+
+@media (max-width: 700px) {
+  nav { padding: 0 12px; height: 48px; }
+  .nav-brand { display: none; }
+  .nav-tabs { width: 100%; }
+  .nav-tab { font-size: 11px; padding: 0 10px; height: 48px; }
+  .hero { padding: 24px 16px 20px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 20px; }
+  .hero-team.right { align-items: flex-start; text-align: left; }
+  .hero-center { display: none; }
+  .hero-name { font-size: 38px; }
+  .content { padding: 0 16px 48px; }
+  .section { padding-top: 32px; }
+  .section-title { font-size: 22px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-card { padding: 14px; }
+  .stat-num { font-size: 28px; }
+  .duel-table { padding: 16px; }
+  .duel-val-v, .duel-val-r { font-size: 16px; width: 52px; }
+  .chart-wrap { height: 180px; }
+  .taktisk-grid { grid-template-columns: 1fr; }
+  .verdict-grid { grid-template-columns: 1fr; }
+  .verdict-stat-row { grid-template-columns: 1fr 1fr; }
+  .verdict-stat-num { font-size: 32px; }
+  .h2h-match { flex-direction: column; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Ask Christiansen</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('oversikt',this)">Oversikt</button>
+    <button class="nav-tab" onclick="showTab('offensiv',this)">Offensiv</button>
+    <button class="nav-tab" onclick="showTab('defensiv',this)">Defensiv</button>
+    <button class="nav-tab" onclick="showTab('spillestil',this)">Spillestil</button>
+    <button class="nav-tab" onclick="showTab('h2h',this)">H2H</button>
+    <button class="nav-tab" onclick="showTab('taktisk',this)">Taktisk</button>
+    <button class="nav-tab" onclick="showTab('verdict',this)">Verdict</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-team">
+      <div class="hero-team-label">Hjemmelag · Eliteserien 2026</div>
+      <div class="hero-name v">Vålerenga</div>
+      <div class="hero-record">2–1–3</div>
+      <div class="hero-sub">6 kamper · 5 mål scoret · 9 innslupne</div>
+      <div class="hero-form">
+        <div class="form-dot D">U</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot D">U</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot W">V</div>
+      </div>
+    </div>
+    <div class="hero-center">
+      <div class="hero-vs">VS</div>
+      <div class="hero-date">Søndag 3. mai 2026 · 19:00</div>
+      <div class="hero-comp">Intility Arena, Oslo</div>
+      <div class="hero-comp">Eliteserien · Runde 8</div>
+    </div>
+    <div class="hero-team right">
+      <div class="hero-team-label">Bortelag</div>
+      <div class="hero-name r">KFUM Oslo</div>
+      <div class="hero-record">2–1–3</div>
+      <div class="hero-sub">6 kamper · Slo Sarpsborg 1–0 sist</div>
+      <div class="hero-form right">
+        <div class="form-dot L">T</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot D">U</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot W">V</div>
+        <div class="form-dot W">V</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- OVERSIKT -->
+<div id="tab-oversikt" class="section active">
+  <div class="section-title">Sesongoversikt</div>
+  <div class="section-sub">Eliteserien-snitt · Data fra Wyscout · 6 kamper per lag</div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-card-label">Mål per kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">0.83</div><div class="stat-sub">VIF</div></div>
+        <div class="stat-dash">—</div>
+        <div class="stat-side"><div class="stat-num r">1.17</div><div class="stat-sub">KFUM</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">xG per kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num v">1.60</div><div class="stat-sub">VIF</div></div>
+        <div class="stat-dash">—</div>
+        <div class="stat-side"><div class="stat-num r">1.39</div><div class="stat-sub">KFUM</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Mål − xG / kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">−0.77</div><div class="stat-sub">VIF</div></div>
+        <div class="stat-dash">—</div>
+        <div class="stat-side"><div class="stat-num warn">−0.22</div><div class="stat-sub">KFUM</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Innslupne per kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">1.50</div><div class="stat-sub">VIF</div></div>
+        <div class="stat-dash">—</div>
+        <div class="stat-side"><div class="stat-num warn">1.83</div><div class="stat-sub">KFUM</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">VIF mål − xG (sesong)</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">−4.62</div><div class="stat-sub">9.62 xG · 5 mål</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Saunes pasninger (KFUM LB)</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num r">441</div><div class="stat-sub">høyest i runden</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-title">Radar — sesongprofil</div>
+    <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+    <div style="display:flex;gap:20px;margin-top:12px;justify-content:center">
+    <div style="font-size:10px;color:var(--text4);text-align:center;margin-top:6px;">Radar normalisert 0–10 mot dette kamp-paret — ikke absolutte ligarangeringer.</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)"><div style="width:10px;height:10px;border-radius:50%;background:var(--vl)"></div>Vålerenga</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)"><div style="width:10px;height:10px;border-radius:50%;background:var(--rl)"></div>KFUM Oslo</div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Oppsummering — Oslos skarpeste derby?</div>
+    <div class="obs-text"><strong>Vålerenga har det største konverteringsproblemet i utvalget.</strong> VIF har 9.62 xG totalt på 6 kamper, men kun 5 mål — et markant negativt avvik (−0.77/kamp). KFUM er i litt bedre form (slo Sarpsborg sist) og har defensiv disiplin. <strong>Vinge (26 driblings) og Berg Haltvik (3 mål) gir KFUM reelle offensive våpen mot et VIF som ikke konverterer nok.</strong></div>
+  </div>
+</div>
+
+<!-- OFFENSIV -->
+<div id="tab-offensiv" class="section">
+  <div class="section-title">Offensiv profil</div>
+  <div class="section-sub">Mål, xG og sjansekvalitet · Wyscout-data</div>
+
+  <div class="duel-table">
+    <div class="duel-header"><span class="duel-team-v">Vålerenga</span><span class="duel-team-r">KFUM Oslo</span></div>
+    <div class="duel-row">
+      <div class="duel-val-v">0.83</div>
+      <div class="duel-mid"><div class="duel-metric-label">Mål/kamp</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:41%"></div><div class="duel-bar-r" style="width:59%"></div></div></div>
+      <div class="duel-val-r">1.17</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">1.60</div>
+      <div class="duel-mid"><div class="duel-metric-label">xG/kamp</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:54%"></div><div class="duel-bar-r" style="width:46%"></div></div></div>
+      <div class="duel-val-r">1.39</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">−4.62</div>
+      <div class="duel-mid"><div class="duel-metric-label">VIF mål − xG totalt</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:80%"></div><div class="duel-bar-r" style="width:20%"></div></div></div>
+      <div class="duel-val-r">−1.31</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">1.70</div>
+      <div class="duel-mid"><div class="duel-metric-label">Grundetjern xG · 1 mål</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:63%"></div><div class="duel-bar-r" style="width:37%"></div></div></div>
+      <div class="duel-val-r">1.04</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-title">xG vs faktiske mål per kamp</div>
+    <div class="chart-wrap"><canvas id="xgChart"></canvas></div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs. — VIFs konverteringsproblem</div>
+    <div class="obs-text"><strong>Vålerenga har 9.62 xG totalt på 6 kamper — men kun 5 mål.</strong> Det er et av ligaens største negative avvik (−0.77/kamp). Grundetjern (1.70 xG totalt, 1 mål) er VIFs best posisjonerte spiller, men leverer ikke i sluttfasen. <strong>KFUM er mer effektive:</strong> Berg Haltvik (3 mål, 372 min) og Hestnes (1 mål) konverterer sjanser bedre enn VIF gjør som lag.</div>
+  </div>
+</div>
+
+<!-- DEFENSIV -->
+<div id="tab-defensiv" class="section">
+  <div class="section-title">Defensiv og disiplin</div>
+  <div class="section-sub">VIFs sårbarhet · KFUMs uventede soliditet</div>
+
+  <div class="duel-table">
+    <div class="duel-header"><span class="duel-team-v">Vålerenga</span><span class="duel-team-r">KFUM Oslo</span></div>
+    <div class="duel-row">
+      <div class="duel-val-v">1.50</div>
+      <div class="duel-mid"><div class="duel-metric-label">Innslupne mål/kamp</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:45%"></div><div class="duel-bar-r" style="width:55%"></div></div></div>
+      <div class="duel-val-r">1.83</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">38%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Sjåtil def.dueller vunnet</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:38%"></div><div class="duel-bar-r" style="width:62%"></div></div></div>
+      <div class="duel-val-r">71%</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">65%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Finnsson def.dueller</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:50%"></div><div class="duel-bar-r" style="width:50%"></div></div></div>
+      <div class="duel-val-r">72%</div>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-card-label">VIF Sjåtil RB — defensiv duellandel</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">38%</div><div class="stat-sub">vunnet (forbehold)</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">KFUM Schneider RCB</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num r">71%</div><div class="stat-sub">luftdueller</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Vinge (KFUM) driblinger</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num r">26</div><div class="stat-sub">58% suksess</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs.</div>
+    <div class="obs-text"><strong>Sjåtil (VIF RB) har 38% av defensive dueller vunnet</strong> — et lavt tall, men det er verdt å merke at dette kan speile antall vunne snarere enn ren prosent avhengig av kilde. Vinge (KFUM, 26 driblings, 58% suksess) er KFUMs mest kreative aktør og kan utfordre VIFs høyreside. <strong>KFUM slipper inn 1.83 mål per kamp — men VIF slipper inn 1.50.</strong> Schneider og Haugen i KFUM-forsvaret er solide for et relativt nytt toppserielag.</div>
+  </div>
+</div>
+
+<!-- SPILLESTIL -->
+<div id="tab-spillestil" class="section">
+  <div class="section-title">Spillestil og formasjon</div>
+  <div class="section-sub">Taktisk profil · 4-4-2 vs 3-4-3</div>
+
+  <div class="duel-table">
+    <div class="duel-header"><span class="duel-team-v">Vålerenga</span><span class="duel-team-r">KFUM Oslo</span></div>
+    <div class="duel-row">
+      <div class="duel-val-v">4-4-2</div>
+      <div class="duel-mid"><div class="duel-metric-label">Primærformasjon (83%)</div><div class="duel-bar-track"></div></div>
+      <div class="duel-val-r">3-4-3</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">~47%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Ballbesittelse</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:50%"></div><div class="duel-bar-r" style="width:50%"></div></div></div>
+      <div class="duel-val-r">~48%</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">441</div>
+      <div class="duel-mid"><div class="duel-metric-label">Saunes pasninger (LB)</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:33%"></div><div class="duel-bar-r" style="width:67%"></div></div></div>
+      <div class="duel-val-r">85%</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">~12%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Langpasningsandel</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:46%"></div><div class="duel-bar-r" style="width:54%"></div></div></div>
+      <div class="duel-val-r">~14%</div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs.</div>
+    <div class="obs-text">VIFs 4-4-2 møter KFUMs mer aggressive 3-4-3. <strong>Saunes (KFUM LB) med 441 pasninger er den høyeste i hele søndagsmaterialet</strong> — han er KFUMs byggestein bakfra og spiller seg oppover via venstre. VIF i 4-4-2 kan bli eksponert mellom linjene mot KFUMs 3-4-3 med tre midtbanespillere. <strong>Hestnes (KFUM RCMF) med 85% pasningspresisjon og 1 mål er nøkkelspilleren i overganger.</strong></div>
+  </div>
+</div>
+
+<!-- H2H -->
+<div id="tab-h2h" class="section">
+  <div class="section-title">Mønstre mot felles motstandere</div>
+  <div class="section-sub">Eliteserien 2026 · Overlappende motstandere</div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot LSK</div>
+      <div class="h2h-title">VIF 0–2 LSK · KFUM 0–4 LSK</div>
+      <div class="h2h-stats">Begge tapte mot LSK. VIF tapte 0-2 — KFUM tapte 0-4. VIF klarte seg bedre.</div>
+    </div>
+    <div class="h2h-score vif">VIF bedre</div>
+  </div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot Sarpsborg 08</div>
+      <div class="h2h-title">VIF — (ikke møtt) · KFUM 1–0 Sarpsborg</div>
+      <div class="h2h-stats">KFUM slo Sarpsborg 1-0 sist runde — et overraskende og signifikant resultat.</div>
+    </div>
+    <div class="h2h-score kfum">KFUM form</div>
+  </div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot HamKam</div>
+      <div class="h2h-title">VIF — (ikke møtt) · KFUM 0–4 HamKam</div>
+      <div class="h2h-stats">KFUM ble slått 0-4 hjemme mot HamKam — viser at de kan kollapse defensivt.</div>
+    </div>
+    <div class="h2h-score vif">KFUM sårbar</div>
+  </div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot Sandefjord</div>
+      <div class="h2h-title">VIF 1–0 Sandefjord · KFUM 1–2 Sandefjord</div>
+      <div class="h2h-stats">VIF vant 1-0 hjemme mot Sandefjord. KFUM tapte borte mot Sandefjord.</div>
+    </div>
+    <div class="h2h-score vif">VIF bedre</div>
+  </div>
+
+  <div class="stat-grid" style="margin-top:20px">
+    <div class="stat-card">
+      <div class="stat-card-label">VIF hjemme denne sesongen</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num v">1V 1U 2T</div><div class="stat-sub">4 kamper</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">KFUM siste 3 kamper</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num r">V U T</div><div class="stat-sub">siste 3</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Grundetjern xG sesong</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">1.70</div><div class="stat-sub">xG totalt · 1 mål</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs.</div>
+    <div class="obs-text">Mot felles motstandere er bildet blandet. <strong>VIF vinner mot Sandefjord (1-0), KFUM vinner mot Sarpsborg (1-0).</strong> LSK slo begge — men VIF tapte 0-2 mot KFUMs 0-4. Det indikerer at KFUM er svakere enn VIF mot de virkelig gode lagene. <strong>KFUMs seier mot Sarpsborg gir dem et positivt inngangspunkt, men formen siste tre er blandet (V U T).</strong></div>
+  </div>
+</div>
+
+<!-- TAKTISK -->
+<div id="tab-taktisk" class="section">
+  <div class="section-title">Kampens taktiske nøkler</div>
+  <div class="section-sub">Fire taktiske nøkler · Data fra Wyscout</div>
+
+  <div class="taktisk-grid">
+    <div class="taktisk-card">
+      <div class="taktisk-num">01 — Vinge vs Sjåtil</div>
+      <div class="taktisk-title">Høyresiden kan bli et nøkkelområde</div>
+      <div class="taktisk-stat">Vinge: 26 driblings · 58% suksess · Sjåtil: 38% def.dueller vunnet (med forbehold om tallkilde)</div>
+      <div class="taktisk-body">Vinge (KFUM, 26 driblings) er KFUMs farligste 1v1-spiller og vil utfordre VIFs høyreside. Sjåtils duellstatistikk er lav uavhengig av nøyaktig tolkningsgrunnlag. Dersom KFUM klarer å isolere høyreside-rommet tidlig, åpner det for Berg Haltvik og Hestnes sentralt. <strong>Viktig duell, men ikke overselg den som avgjørende alene.</strong></div>
+    </div>
+    <div class="taktisk-card">
+      <div class="taktisk-num">02 — Berg Haltvik</div>
+      <div class="taktisk-title">Sentral løpsspiss mot tregere VIF-bakre</div>
+      <div class="taktisk-stat">Berg Haltvik: 3 mål · 372 min · aktiv løper · 0.73 mål/90</div>
+      <div class="taktisk-body">Berg Haltvik (3 mål på 372 min) er KFUMs finisher. Han er ikke en klassisk statisk targetspiss — han er mer bevegelig og søker rom bak linjen. <strong>VIFs stoppere må være mentalt tilstede</strong> — de har sluppet inn 9 mål på 6 kamper. Berg Haltvik vil finne rom bak VIFs 4-4-2-linje.</div>
+    </div>
+    <div class="taktisk-card">
+      <div class="taktisk-num">03 — Saunes som motor</div>
+      <div class="taktisk-title">Bygg fra venstre — slå over</div>
+      <div class="taktisk-stat">Saunes: 441 pasninger · 85% presisjon · høyest i søndagsmaterialet</div>
+      <div class="taktisk-body">Saunes (441 pasninger) bygger KFUM fra bunnen av venstre. <strong>Hans kombinasjonsspill med Vinge på venstre skaper triangler som er vanskelig å presse.</strong> VIFs 4-4-2 kan bli for flat til å stoppe Saunes sine horisontale og diagonale pasningsbaner. Hestnes (85% pass.pres.) er den fremoverrettede koblingen.</div>
+    </div>
+    <div class="taktisk-card">
+      <div class="taktisk-num">04 — VIFs sjanse</div>
+      <div class="taktisk-title">VIF har underliggende tall som tilsier bedre uttelling</div>
+      <div class="taktisk-stat">VIF: 9.62 xG totalt · 5 mål · −4.62 avvik · Grundetjern: 1.70 xG · 1 mål</div>
+      <div class="taktisk-body">VIF produserer 1.60 xG per kamp men scorer kun 0.83. Det er ikke bærekraftig over tid. <strong>Grundetjern (1.70 xG totalt, 1 mål) er VIFs best posisjonerte spiller</strong> — han vil finne rom mot KFUMs bakre tre. Mot et KFUM-forsvar som har sluppet inn 11 mål på 6 kamper er det reelle sjanser. <strong>VIFs sjanse er å konvertere én av mange og holde nullen lenger enn vanlig.</strong></div>
+    </div>
+  </div>
+
+  <div class="obs-box" style="border-left-color:var(--warn)">
+    <div class="obs-label" style="color:var(--warn)">Risiko for KFUM</div>
+    <div class="obs-text"><strong>VIF spiller hjemme på Intility Arena der de har hatt mer territorielt press denne sesongen.</strong> KFUMs 0-4 mot HamKam viser at de kan slippe inn mye mot bred angrepsproduksjon. <strong>Finnsson (VIF LB) er solid (65% def.dueller)</strong> og kan koble seg opp på venstresiden mot KFUMs høyreback Haugen. VIF har 9.62 xG totalt men kun 5 mål — underliggende tall peker mot bedre uttelling enn det som har kommet.</div>
+  </div>
+</div>
+
+<!-- VERDICT -->
+<div id="tab-verdict" class="section">
+  <div class="section-title">Verdict</div>
+  <div class="section-sub">Tre scenarioer · Intility Arena · 03.05.2026</div>
+
+  <div class="obs-box" style="border-left-color:var(--gold);margin-bottom:28px;">
+    <div class="obs-label" style="color:var(--gold)">Kampens nøkkelindikator</div>
+    <div class="obs-text"><strong>Kampens nøkkelindikator: Vålerengas territorielle trykk mot KFUMs kompakte blokk.</strong> VIF produserer 1.60 xG/kamp og vil presse inn i KFUMs forsvar — det gir naturlig volum og corner-/dødballtrykk. KFUM forsvarer seg lavt og inviterer nettopp denne typen press, uten at det alltid fører til mål. <strong>Usikkerhet:</strong> Kampen kan bli lite intensiv og færre sjanser enn antatt hvis VIF igjen sliter med rytme.</div>
+  </div>
+
+  <div class="verdict-grid">
+    <div class="verdict-card a">
+      <div class="verdict-card-label">Scenario A — KFUM vinner</div>
+      <div class="verdict-card-title a">KFUM kompakt. Berg Haltvik leverer.</div>
+      <div class="verdict-card-body">KFUM frustrerer VIFs angrep, Berg Haltvik løper bakrom på konter, Hestnes kobler linjene. <strong>VIF skaper sjanser men konverterer fortsatt ikke.</strong> KFUM vinner 1-0 eller 2-1.</div>
+    </div>
+    <div class="verdict-card b">
+      <div class="verdict-card-label">Scenario B — VIF normaliserer</div>
+      <div class="verdict-card-title b">VIF konverterer endelig.</div>
+      <div class="verdict-card-body">Med 9.62 xG og kun 5 mål er normalisering statistisk sannsynlig. Grundetjern scorer, VIF holder defensivt lenge nok. VIF vinner hjemme for andre gang på rad. <strong>Statistisk mulig — men ingenting i kampbildet hittil garanterer det.</strong></div>
+    </div>
+  </div>
+
+  <div class="verdict-card" style="margin-bottom:20px; background:rgba(50,50,50,0.2); border:1px solid rgba(150,150,150,0.2); border-radius:6px; padding:22px;">
+    <div class="verdict-card-label">Scenario C — Uavgjort</div>
+    <div class="verdict-card-title" style="color:var(--text3); font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;text-transform:uppercase;margin-bottom:8px;">1–1 eller 0–0</div>
+    <div class="verdict-card-body">VIF scorer endelig en gang, KFUM svarer. Begge lags xG-snitt er nær hverandre (~1.0) — <strong>uavgjort er det statistisk mest nøytrale utfallet basert på sesongdata alene.</strong></div>
+  </div>
+
+  <div class="verdict-stat-row">
+    <div class="verdict-stat">
+      <div class="verdict-stat-num">0.8–1.3</div>
+      <div class="verdict-stat-label">Estimert xG — VIF</div>
+      <div class="verdict-stat-sub">Sesongsnitt justert for hjemmekamp</div>
+    </div>
+    <div class="verdict-stat">
+      <div class="verdict-stat-num" style="color:var(--rb)">0.8–1.4</div>
+      <div class="verdict-stat-label">Estimert xG — KFUM</div>
+      <div class="verdict-stat-sub">Sesongsnitt og form</div>
+    </div>
+  </div>
+
+  <div class="konklusjon-box">
+    <div class="konklusjon-label">Konklusjon</div>
+    <div class="konklusjon-text"><strong>Kampen er mer åpen enn tabellen tilsier.</strong> VIF har høyere underliggende offensivt volum (1.60 xG/kamp), men KFUM har kampbildet til å gjøre dette jevnt med kompakt 3-4-3 og direkte overganger. VIF har 9.62 xG men kun 5 mål på 6 kamper — konverteringsproblemet er lagets største hinder. <strong>Spørsmålet er om VIF får territorielt trykk med kvalitet, eller bare volum uten uttelling. KFUM har kampbildet til å frustrere dem — men VIFs underliggende volum gjør kampen mer åpen enn resultatene tilsier.</strong></div>
+  </div>
+  <div class="verdict-cta">Mer åpent enn tabellen tilsier — VIF-volum mot KFUM-kompakthet.</div>
+  <div style="text-align:center;font-size:12px;color:var(--text4);padding-bottom:8px">Data: Wyscout · Analyse: Ask Christiansen · Runde 8 · 03.05.2026</div>
+</div>
+
+</div>
+
+<footer>
+  <div style="max-width:1080px;margin:0 auto;padding:0 48px 24px;text-align:left;border-top:1px solid var(--border);padding-top:24px;margin-bottom:16px;">
+    <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--text4);margin-bottom:6px;">Datagrunnlag og begrensninger</div>
+    <div style="font-size:12px;color:var(--text4);line-height:1.6;">Datagrunnlag: Wyscout team/player reports for Eliteserien 2026 per 03.05.2026. Analysen inkluderer ikke bekreftede lagoppstillinger, skader eller suspensjoner. Radarverdier er normalisert 0–10 mot dagens kamp-par — ikke absolutte Eliteserien-rankinger. Små samples tidlig i sesongen gjør at enkeltspillere og formasjonstall må tolkes med forsiktighet.</div>
+  </div>
+  Vålerenga vs KFUM Oslo · Eliteserien 2026 · Runde 8 · Intility Arena · Analyse: Ask Christiansen · Data: Wyscout
+</footer>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+const GRID = 'rgba(255,255,255,0.05)', TX = '#607080';
+
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Mål/kamp', 'xG/kamp', 'Defensiv', 'Form', 'Presisjon', 'Duellstyrke'],
+    datasets: [
+      { label: 'Vålerenga', data: [2.0, 4.5, 4.0, 3.0, 6.5, 5.0], backgroundColor: 'rgba(42,90,192,0.15)', borderColor: '#6a9fe8', borderWidth: 2, pointBackgroundColor: '#6a9fe8', pointRadius: 4 },
+      { label: 'KFUM Oslo', data: [4.0, 4.0, 7.5, 6.5, 7.5, 6.0], backgroundColor: 'rgba(192,48,48,0.15)', borderColor: '#c03030', borderWidth: 2, pointBackgroundColor: '#ff6060', pointRadius: 4 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 10, grid: { color: GRID }, ticks: { display: false }, pointLabels: { color: TX, font: { family: 'Barlow', size: 12 } }, angleLines: { color: GRID } } } }
+});
+
+new Chart(document.getElementById('xgChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Mål/kamp', 'xG/kamp', 'Innslupne/kamp'],
+    datasets: [
+      { label: 'Vålerenga', data: [0.83, 1.60, 1.50], backgroundColor: 'rgba(42,90,192,0.7)', borderColor: '#6a9fe8', borderWidth: 1 },
+      { label: 'KFUM Oslo', data: [1.17, 1.39, 1.83], backgroundColor: 'rgba(192,48,48,0.7)', borderColor: '#c03030', borderWidth: 1 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: TX, font: { family: 'Barlow', size: 11 } } } }, scales: { x: { grid: { color: GRID }, ticks: { color: TX } }, y: { grid: { color: GRID }, ticks: { color: TX }, beginAtZero: true } } }
+});
+</script>
+</body>
+</html>

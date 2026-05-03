@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IK Start vs Tromsø — Kampanalyse</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --v: #e8c800;
+  --vl: #f5d800;
+  --vb: #ffe566;
+  --r: #c0181a;
+  --rl: #e83030;
+  --rb: #ff6060;
+  --bg: #0a0a0a;
+  --bg2: #111;
+  --bg3: #161616;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.04);
+  --text: #ffffff;
+  --text2: #c8d4e8;
+  --text3: #7888aa;
+  --text4: #4b5874;
+  --gold: #f5c842;
+  --warn: #f06a3d;
+  --green: #4dbb74;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; font-size: 15px; line-height: 1.6; }
+
+nav { position: sticky; top: 0; z-index: 100; background: rgba(10,10,10,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 32px; height: 54px; }
+.nav-brand { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text4); margin-right: 28px; white-space: nowrap; flex-shrink: 0; }
+.nav-tabs { display: flex; overflow-x: auto; gap: 0; }
+.nav-tab { background: none; border: none; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); padding: 0 14px; height: 54px; border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s; white-space: nowrap; }
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--text); border-bottom-color: var(--rb); }
+
+.hero { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 52px 48px 44px; }
+.hero-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 32px; }
+.hero-team { display: flex; flex-direction: column; gap: 6px; }
+.hero-team.right { align-items: flex-end; text-align: right; }
+.hero-team-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text4); }
+.hero-name { font-family: 'Barlow Condensed', sans-serif; font-size: 52px; font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: 0.02em; }
+.hero-name.v { color: var(--vb); }
+.hero-name.r { color: var(--rb); }
+.hero-record { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: var(--text3); }
+.hero-sub { font-size: 13px; color: var(--text4); }
+.hero-form { display: flex; gap: 6px; margin-top: 6px; }
+.hero-form.right { justify-content: flex-end; }
+.form-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 800; }
+.form-dot.W { background: var(--green); color: #000; }
+.form-dot.D { background: var(--text4); color: var(--text); }
+.form-dot.L { background: #882020; color: var(--text); }
+.hero-center { text-align: center; }
+.hero-vs { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; color: var(--text4); line-height: 1; }
+.hero-date { font-size: 13px; color: var(--text2); margin-top: 8px; }
+.hero-comp { font-size: 12px; color: var(--text4); margin-top: 2px; }
+
+.content { max-width: 1080px; margin: 0 auto; padding: 0 48px 80px; }
+.section { padding-top: 52px; display: none; }
+.section.active { display: block; }
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.section-sub { font-size: 13px; color: var(--text3); margin-bottom: 32px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
+.stat-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text4); margin-bottom: 12px; }
+.stat-card-vals { display: flex; align-items: center; justify-content: space-between; }
+.stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 900; line-height: 1; }
+.stat-num.v { color: var(--vb); }
+.stat-num.r { color: var(--rb); }
+.stat-num.warn { color: var(--warn); }
+.stat-num.green { color: var(--green); }
+.stat-sub { font-size: 11px; color: var(--text4); margin-top: 2px; }
+.stat-dash { font-size: 20px; color: var(--text4); }
+.stat-side { text-align: center; }
+
+.duel-table { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 24px 28px; margin-bottom: 24px; }
+.duel-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+.duel-team-v { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--vb); }
+.duel-team-r { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rb); }
+.duel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.duel-val-v { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--vb); width: 70px; text-align: right; flex-shrink: 0; }
+.duel-val-r { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--rb); width: 70px; text-align: left; flex-shrink: 0; }
+.duel-mid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.duel-metric-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); }
+.duel-bar-track { width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; position: relative; }
+.duel-bar-v { position: absolute; left: 0; top: 0; height: 4px; background: var(--vl); border-radius: 2px 0 0 2px; }
+.duel-bar-r { position: absolute; right: 0; top: 0; height: 4px; background: var(--rl); border-radius: 0 2px 2px 0; opacity: 0.7; }
+
+.obs-box { background: var(--bg3); border: 1px solid var(--border); border-left: 3px solid var(--rb); border-radius: 4px; padding: 16px 20px; margin-bottom: 24px; }
+.obs-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rb); margin-bottom: 6px; }
+.obs-text { font-size: 14px; color: var(--text2); line-height: 1.65; }
+.obs-text strong { color: var(--text); }
+
+.chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin-bottom: 24px; }
+.chart-card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); margin-bottom: 16px; }
+.chart-wrap { position: relative; height: 220px; }
+
+.h2h-match { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; }
+.h2h-meta { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text4); margin-bottom: 4px; }
+.h2h-title { font-size: 15px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+.h2h-stats { font-size: 12px; color: var(--text4); }
+.h2h-score { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 900; }
+.h2h-score.tromso { color: var(--rb); }
+.h2h-score.start { color: var(--vb); }
+.h2h-score.draw { color: var(--text3); }
+
+.taktisk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+.taktisk-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
+.taktisk-num { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text4); margin-bottom: 4px; }
+.taktisk-title { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; color: var(--rb); margin-bottom: 8px; }
+.taktisk-stat { font-size: 11px; font-weight: 700; color: var(--text3); letter-spacing: 0.06em; margin-bottom: 8px; }
+.taktisk-body { font-size: 13px; color: var(--text3); line-height: 1.6; }
+.taktisk-body strong { color: var(--text2); }
+
+.verdict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.verdict-card { border-radius: 6px; padding: 22px; }
+.verdict-card.a { background: rgba(192,24,26,0.12); border: 1px solid rgba(232,48,48,0.3); }
+.verdict-card.b { background: rgba(232,200,0,0.08); border: 1px solid rgba(245,200,0,0.2); }
+.verdict-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text4); margin-bottom: 6px; }
+.verdict-card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; }
+.verdict-card-title.a { color: var(--rb); }
+.verdict-card-title.b { color: var(--vb); }
+.verdict-card-body { font-size: 13px; color: var(--text3); line-height: 1.6; }
+.verdict-card-body strong { color: var(--text2); }
+.verdict-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.verdict-stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px; text-align: center; }
+.verdict-stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 42px; font-weight: 900; color: var(--rb); line-height: 1; }
+.verdict-stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text4); margin-top: 4px; }
+.verdict-stat-sub { font-size: 11px; color: var(--text4); margin-top: 2px; }
+.konklusjon-box { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 4px; padding: 20px 24px; margin-bottom: 24px; }
+.konklusjon-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.konklusjon-text { font-size: 15px; color: var(--text2); line-height: 1.7; }
+.konklusjon-text strong { color: var(--text); }
+.verdict-cta { text-align: center; padding: 28px 0 16px; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); }
+footer { text-align: center; padding: 24px 0 48px; font-size: 12px; color: var(--text4); border-top: 1px solid var(--border); margin-top: 48px; }
+
+@media (max-width: 700px) {
+  nav { padding: 0 12px; height: 48px; }
+  .nav-brand { display: none; }
+  .nav-tabs { width: 100%; }
+  .nav-tab { font-size: 11px; padding: 0 10px; height: 48px; }
+  .hero { padding: 24px 16px 20px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 20px; }
+  .hero-team.right { align-items: flex-start; text-align: left; }
+  .hero-center { display: none; }
+  .hero-name { font-size: 38px; }
+  .content { padding: 0 16px 48px; }
+  .section { padding-top: 32px; }
+  .section-title { font-size: 22px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-card { padding: 14px; }
+  .stat-num { font-size: 28px; }
+  .duel-table { padding: 16px; }
+  .duel-val-v, .duel-val-r { font-size: 16px; width: 52px; }
+  .chart-wrap { height: 180px; }
+  .taktisk-grid { grid-template-columns: 1fr; }
+  .verdict-grid { grid-template-columns: 1fr; }
+  .verdict-stat-row { grid-template-columns: 1fr 1fr; }
+  .verdict-stat-num { font-size: 32px; }
+  .h2h-match { flex-direction: column; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Ask Christiansen</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('oversikt',this)">Oversikt</button>
+    <button class="nav-tab" onclick="showTab('offensiv',this)">Offensiv</button>
+    <button class="nav-tab" onclick="showTab('defensiv',this)">Defensiv</button>
+    <button class="nav-tab" onclick="showTab('spillestil',this)">Spillestil</button>
+    <button class="nav-tab" onclick="showTab('h2h',this)">H2H</button>
+    <button class="nav-tab" onclick="showTab('taktisk',this)">Taktisk</button>
+    <button class="nav-tab" onclick="showTab('verdict',this)">Verdict</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-team">
+      <div class="hero-team-label">Hjemmelag · Eliteserien 2026</div>
+      <div class="hero-name v">IK Start</div>
+      <div class="hero-record">0–2–5</div>
+      <div class="hero-sub">7 kamper · 0 seirer · 5 mål scoret</div>
+      <div class="hero-form">
+        <div class="form-dot L">T</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot D">U</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot D">U</div>
+        <div class="form-dot L">T</div>
+        <div class="form-dot L">T</div>
+      </div>
+    </div>
+    <div class="hero-center">
+      <div class="hero-vs">VS</div>
+      <div class="hero-date">Søndag 3. mai 2026 · 17:00</div>
+      <div class="hero-comp">Sør Arena, Kristiansand</div>
+      <div class="hero-comp">Eliteserien · Runde 8</div>
+    </div>
+    <div class="hero-team right">
+      <div class="hero-team-label">Bortelag</div>
+      <div class="hero-name r">Tromsø</div>
+      <div class="hero-record">5–1–2</div>
+      <div class="hero-sub">8 kamper · Sist: 0–5 mot Brann</div>
+      <div class="hero-form right">
+        <div class="form-dot L">T</div>
+        <div class="form-dot W">V</div>
+        <div class="form-dot W">V</div>
+        <div class="form-dot W">V</div>
+        <div class="form-dot D">U</div>
+        <div class="form-dot W">V</div>
+        <div class="form-dot W">V</div>
+        <div class="form-dot W">V</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+<div id="tab-oversikt" class="section active">
+  <div class="section-title">Sesongoversikt</div>
+  <div class="section-sub">Eliteserien-snitt · Data fra Wyscout</div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-card-label">Mål per kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">0.71</div><div class="stat-sub">Start</div></div>
+        <div class="stat-dash">—</div>
+        <div class="stat-side"><div class="stat-num r">1.75</div><div class="stat-sub">Tromsø</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">xG per kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">1.19</div><div class="stat-sub">Start</div></div>
+        <div class="stat-dash">—</div>
+        <div class="stat-side"><div class="stat-num r">2.00</div><div class="stat-sub">Tromsø</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Innslupne per kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">2.14</div><div class="stat-sub">Start</div></div>
+        <div class="stat-dash">—</div>
+        <div class="stat-side"><div class="stat-num r">0.88</div><div class="stat-sub">Tromsø</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Hjertø-Dahl mål · LCMF</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num r">4</div><div class="stat-sub">fra midtbanen</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Start — Hjelleset Gausdal pass.pres.</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">49%</div><div class="stat-sub">markant lavt</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Tromsø — mål imot siste kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">5</div><div class="stat-sub">0–5 mot Brann</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-title">Sesongprofil — radar</div>
+    <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+    <div style="display:flex;gap:20px;margin-top:12px;justify-content:center">
+    <div style="font-size:10px;color:var(--text4);text-align:center;margin-top:6px;">Radar normalisert 0–10 mot dette kamp-paret — ikke absolutte ligarangeringer.</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)"><div style="width:10px;height:10px;border-radius:50%;background:var(--vl)"></div>IK Start</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)"><div style="width:10px;height:10px;border-radius:50%;background:var(--rl)"></div>Tromsø</div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Oppsummering</div>
+    <div class="obs-text"><strong>Start har den svakeste resultatprofilen i utvalget</strong> — 0 seirer på 7 kamper, kun 5 mål scoret. Tromsø er ligaens nest beste lag med 5-1-2, men tapte 0–5 mot Brann sist runde. <strong>Hjertø-Dahl (4 mål fra midtbanen) og Yttergård Jenssen (4 assist totalt) er Tromsøs motor.</strong> Spørsmålet er om Brann-tapet sitter i hodet på Tromsø.</div>
+  </div>
+</div>
+
+<div id="tab-offensiv" class="section">
+  <div class="section-title">Offensiv profil</div>
+  <div class="section-sub">Mål, xG og sjansekvalitet</div>
+
+  <div class="duel-table">
+    <div class="duel-header"><span class="duel-team-v">IK Start</span><span class="duel-team-r">Tromsø</span></div>
+    <div class="duel-row">
+      <div class="duel-val-v">0.71</div>
+      <div class="duel-mid"><div class="duel-metric-label">Mål/kamp</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:29%"></div><div class="duel-bar-r" style="width:71%"></div></div></div>
+      <div class="duel-val-r">1.75</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">1.19</div>
+      <div class="duel-mid"><div class="duel-metric-label">xG/kamp</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:37%"></div><div class="duel-bar-r" style="width:63%"></div></div></div>
+      <div class="duel-val-r">2.00</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">2.39</div>
+      <div class="duel-mid"><div class="duel-metric-label">Cornelius xG sesong</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:38%"></div><div class="duel-bar-r" style="width:62%"></div></div></div>
+      <div class="duel-val-r">4.55</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">1.54</div>
+      <div class="duel-mid"><div class="duel-metric-label">Lorentzen xG sesong</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:43%"></div><div class="duel-bar-r" style="width:57%"></div></div></div>
+      <div class="duel-val-r">1.96</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-title">xG vs faktiske mål per kamp</div>
+    <div class="chart-wrap"><canvas id="xgChart"></canvas></div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs. — Starts offensive avvik</div>
+    <div class="obs-text"><strong>Start har 8.35 xG totalt på 7 kamper — kun 5 mål.</strong> Cornelius (2.39 xG, 2 mål) og Lorentzen (1.54 xG, 0 mål) er tydelige eksempler på Starts manglende uttelling. <strong>Tromsø scorer over xG</strong> — Hjertø-Dahl med 4 mål og 1.96 xG viser god skyteeffektivitet. H. Larsen har 4.55 xG mot 3 mål — han er Tromsøs klareste sluttpunkt.</div>
+  </div>
+</div>
+
+<div id="tab-defensiv" class="section">
+  <div class="section-title">Defensiv og disiplin</div>
+  <div class="section-sub">Starts sårbarhet · Tromsøs kompakte forsvar</div>
+
+  <div class="duel-table">
+    <div class="duel-header"><span class="duel-team-v">IK Start</span><span class="duel-team-r">Tromsø</span></div>
+    <div class="duel-row">
+      <div class="duel-val-v">2.14</div>
+      <div class="duel-mid"><div class="duel-metric-label">Innslupne mål/kamp</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:71%"></div><div class="duel-bar-r" style="width:29%"></div></div></div>
+      <div class="duel-val-r">0.88</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">49%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Hjelleset Gausdal pass.pres.</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:30%"></div><div class="duel-bar-r" style="width:70%"></div></div></div>
+      <div class="duel-val-r">94%</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">78%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Guddal luftdueller vunnet</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:50%"></div><div class="duel-bar-r" style="width:50%"></div></div></div>
+      <div class="duel-val-r">64%</div>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-card-label">Tromsø — 5 nullen (8 kamper)</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num r">5</div><div class="stat-sub">av 8</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Start — 5-3-2 pass.presisjon</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num warn">77%</div><div class="stat-sub">svakest i runden</div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Tromsø xGA/kamp</div>
+      <div class="stat-card-vals">
+        <div class="stat-side"><div class="stat-num r">0.88</div><div class="stat-sub">innslupne/kamp</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs.</div>
+    <div class="obs-text">Tromsø har holdt 5 nullen på 8 kamper — sterk defensiv disiplin. <strong>Guddal og Skjærvik i midtforsvaret er robuste</strong> (78% og 67% luftdueller), og Yttergård Jenssen (37) er erfaren nok til å lese Starts angrep. <strong>Start scorer under xG og slipper inn for mye.</strong> Hjelleset Gausdal med 49% pasningspresisjon er et mulig presspunkt dersom han starter og får mange oppspill under press fra Tromsø.</div>
+  </div>
+</div>
+
+<div id="tab-spillestil" class="section">
+  <div class="section-title">Spillestil og formasjon</div>
+  <div class="section-sub">Taktisk profil og pressing</div>
+
+  <div class="duel-table">
+    <div class="duel-header"><span class="duel-team-v">IK Start</span><span class="duel-team-r">Tromsø</span></div>
+    <div class="duel-row">
+      <div class="duel-val-v">5-3-2</div>
+      <div class="duel-mid"><div class="duel-metric-label">Primærformasjon (85%)</div><div class="duel-bar-track"></div></div>
+      <div class="duel-val-r">5-3-2</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">44%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Ballbesittelse</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:46%"></div><div class="duel-bar-r" style="width:54%"></div></div></div>
+      <div class="duel-val-r">54%</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">7.61</div>
+      <div class="duel-mid"><div class="duel-metric-label">PPDA (lavere = mer press)</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:41%"></div><div class="duel-bar-r" style="width:59%"></div></div></div>
+      <div class="duel-val-r">11.35</div>
+    </div>
+    <div class="duel-row">
+      <div class="duel-val-v">17%</div>
+      <div class="duel-mid"><div class="duel-metric-label">Langpasningsandel</div><div class="duel-bar-track"><div class="duel-bar-v" style="width:53%"></div><div class="duel-bar-r" style="width:47%"></div></div></div>
+      <div class="duel-val-r">10%</div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs.</div>
+    <div class="obs-text">Begge lag bruker 5-3-2, men med radikalt forskjellig kvalitet. <strong>Start spiller mer direkte (17% lange pasninger) og presser høyere (PPDA 7.61)</strong> — men mangler kvalitet bak presset. Tromsø er mer tålmodige (10% lange pasninger, 54% besittelse). <strong>Thongla-Iad Warneryd (LWB) er Tromsøs mest offensive spiller</strong> — 49 offensive dueller, 32 crosses — og vil belaste Starts høyreside (Reitan/Diallo).</div>
+  </div>
+</div>
+
+<div id="tab-h2h" class="section">
+  <div class="section-title">Mønstre mot felles motstandere</div>
+  <div class="section-sub">Eliteserien 2026 · Overlappende kamper</div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot Sarpsborg 08</div>
+      <div class="h2h-title">Start 1–1 Sarpsborg · Tromsø 1–0 Sarpsborg</div>
+      <div class="h2h-stats">Tromsø slo Sarpsborg borte. Start klarte bare uavgjort hjemme.</div>
+    </div>
+    <div class="h2h-score tromso">Tromsø bedre</div>
+  </div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot Kristiansund</div>
+      <div class="h2h-title">Start — (ikke møtt) · Tromsø 2–0 KBK</div>
+      <div class="h2h-stats">Tromsø vant 2-0 hjemme mot Kristiansund — kontrollert seier.</div>
+    </div>
+    <div class="h2h-score tromso">Tromsø</div>
+  </div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot LSK</div>
+      <div class="h2h-title">Start 1–3 LSK · Tromsø 0–0 LSK</div>
+      <div class="h2h-stats">Start tapte klart. Tromsø holdt LSK til 0-0 i et tøft bortemøte.</div>
+    </div>
+    <div class="h2h-score tromso">Tromsø bedre</div>
+  </div>
+
+  <div class="h2h-match">
+    <div>
+      <div class="h2h-meta">Mot Brann (siste kamp)</div>
+      <div class="h2h-title">Tromsø 0–5 Brann</div>
+      <div class="h2h-stats">Katastrofalt tap. 0-5 viser at Tromsø kan kollapse mot høyintensitetspress. Mentalt usikkert.</div>
+    </div>
+    <div class="h2h-score start">Varsel!</div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-label">Nøkkelobs.</div>
+    <div class="obs-text">Tromsø er systematisk bedre mot alle felles motstandere. <strong>Én joker: 0-5 mot Brann er en sjelden kollapsepisode.</strong> Historisk er Tromsø robuste i bortemøter — de tok 0-0 mot LSK og vant 1-0 mot Sarpsborg. Start hjemme er desperat — 0 seirer er et ekstremt press. <strong>Desperat motivasjon er reell, men kvalitetsforskjellen er for stor.</strong></div>
+  </div>
+</div>
+
+<div id="tab-taktisk" class="section">
+  <div class="section-title">Kampens taktiske nøkler</div>
+  <div class="section-sub">Fire taktiske nøkler · Data fra Wyscout</div>
+
+  <div class="taktisk-grid">
+    <div class="taktisk-card">
+      <div class="taktisk-num">01 — Midtbane</div>
+      <div class="taktisk-title">Hjertø-Dahl mot Segberg</div>
+      <div class="taktisk-stat">Hjertø-Dahl: 4 mål · 19 skudd · 148 dueller · Segberg: 49% def.dueller</div>
+      <div class="taktisk-body">Hjertø-Dahl (4 mål som LCMF) er Tromsøs taktiske overraskelse. <strong>Han løper til boksen fra dyp posisjon — noe Segberg og Ugland kan få problemer med å følge.</strong> Starts midtbane er et mulig presspunkt i dette kampbildet. Yttergård Jenssen finner ham med vertikale pasninger.</div>
+    </div>
+    <div class="taktisk-card">
+      <div class="taktisk-num">02 — Venstresiden</div>
+      <div class="taktisk-title">Thongla-Iad vs. Reitan — overbelast høyre</div>
+      <div class="taktisk-stat">Thongla-Iad: 49 off.dueller · 32 crosses · 53% vunnet · Reitan: 43% luftdueller</div>
+      <div class="taktisk-body">Thongla-Iad (20) er ekstremt aktiv fremover. <strong>Han presser Reitan (RB Start) konstant med bredde og crossings.</strong> Start sliter med Reitan bak seg i krysningssituasjoner. H. Larsen (CF) har 4.55 xG sesong — han må bare få levering.</div>
+    </div>
+    <div class="taktisk-card">
+      <div class="taktisk-num">03 — Press</div>
+      <div class="taktisk-title">Press mot Starts svake bakre ledd</div>
+      <div class="taktisk-stat">Hjelleset Gausdal: 49% pass.pres. · Start 5-3-2: 77% lagsnitt</div>
+      <div class="taktisk-body"><strong>Hjelleset Gausdal er et mulig presspunkt for Tromsø.</strong> 49% pasningspresisjon er markant lavt, og Tromsøs 5-3-2 kan sende Olden Larsen og H. Larsen i høyt press mot Starts bakre linje — det skaper direkte ballvinnmuligheter. Start er ikke komfortabel med ballen under press.</div>
+    </div>
+    <div class="taktisk-card">
+      <div class="taktisk-num">04 — Start-sjansen</div>
+      <div class="taktisk-title">Cornelius og Lorentzen i mot-angrep</div>
+      <div class="taktisk-stat">Cornelius: 34 def.dueller (!) · 161 løp · Lorentzen: 1.54 xG · 0 mål</div>
+      <div class="taktisk-body">Start har én reell sjanse: kontre mot Tromsøs høye posisjonering. <strong>Cornelius (34 defensive dueller — han presser aktivt) og Lorentzen er satt opp for kontringsspill</strong>. Tromsøs WB-er eksponerer bakrom. Lorentzen har underliggende tall som tilsier at uttellingen kan øke.</div>
+    </div>
+  </div>
+
+  <div class="obs-box" style="border-left-color:var(--vb)">
+    <div class="obs-label" style="color:var(--vb)">Starts sjanse</div>
+    <div class="obs-text"><strong>Start hjemme, desperat og med null tap å ta.</strong> Tromsø ankommer med Brann-tapet i bakhodet (0-5!). Hvis Tromsø ikke er mentalt tilstede fra start, kan Start bryte tidlig og vinne fortjent. <strong>Hjelleset Gausdal-faktoren:</strong> hvis han byttes ut til fordel for Segberg fra start kan det endre dynamikken. Strannegard (LB) er lagets beste bidragsyter med flest crosses — han kan overraske.</div>
+  </div>
+</div>
+
+<div id="tab-verdict" class="section">
+  <div class="section-title">Verdict</div>
+  <div class="section-sub">Tre scenarioer · Sør Arena · 03.05.2026</div>
+
+  <div class="obs-box" style="border-left-color:var(--gold);margin-bottom:28px;">
+    <div class="obs-label" style="color:var(--gold)">Kampens nøkkelindikator</div>
+    <div class="obs-text"><strong>Kampens nøkkelindikator: Tromsøs brede angrepsplattform mot Starts defensive kontrollproblem.</strong> Tromsø har 2.00 xG/kamp og scorer via flere kanaler: Hjertø-Dahl fra midtbane, H. Larsen som sluttpunkt, Thongla-Iad og Cornic som WB-motorer. Start slipper inn 2.14 mål per kamp. <strong>Usikkerhet:</strong> Tromsø ankommer med 0–5 mot Brann i ryggmargen — hvis de er mentalt fraværende de første 20 minuttene og Start scorer tidlig, kan tempoet falle.</div>
+  </div>
+
+  <div class="verdict-grid">
+    <div class="verdict-card a">
+      <div class="verdict-card-label">Scenario A — Tromsø kontrollerer</div>
+      <div class="verdict-card-title a">Hjertø-Dahl. Thongla-Iad. H. Larsen.</div>
+      <div class="verdict-card-body">Tromsø bruker 5-3-2-overlegenheten, Hjertø-Dahl scorer fra midtbanen, H. Larsen konverterer fra innlegg. Start klarer aldri å true Guddal/Skjærvik-parene. <strong>Tromsø vinner 2-0 eller 2-1.</strong></div>
+    </div>
+    <div class="verdict-card b">
+      <div class="verdict-card-label">Scenario B — Start overrasker</div>
+      <div class="verdict-card-title b">Brann-bakrus slår til.</div>
+      <div class="verdict-card-body">Tromsø ankommer slappe etter 0-5. Start scorer tidlig, Tromsø klarer ikke å snu det. <strong>1-0 Start — mulig, men krever at mye slår feil for Tromsø.</strong></div>
+    </div>
+  </div>
+
+  <div class="verdict-card" style="margin-bottom:20px; background:rgba(50,50,50,0.2); border:1px solid rgba(150,150,150,0.2); border-radius:6px; padding:22px;">
+    <div class="verdict-card-label">Scenario C — Tett og målfattig</div>
+    <div class="verdict-card-title" style="color:var(--text3); font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;text-transform:uppercase;margin-bottom:8px;">0–0 eller 1–1</div>
+    <div class="verdict-card-body">Start holder kompakt 5-3-2, Tromsø sliter med å bryte ned. Statistisk mulig — <strong>Tromsø er i dag mer mentalt usikre enn normalt.</strong></div>
+  </div>
+
+  <div class="verdict-stat-row">
+    <div class="verdict-stat">
+      <div class="verdict-stat-num" style="color:var(--vb)">0.8–1.2</div>
+      <div class="verdict-stat-label">Estimert xG — Start</div>
+      <div class="verdict-stat-sub">Sesongsnitt og hjemmemotivasjon</div>
+    </div>
+    <div class="verdict-stat">
+      <div class="verdict-stat-num">1.5–2.2</div>
+      <div class="verdict-stat-label">Estimert xG — Tromsø</div>
+      <div class="verdict-stat-sub">Sesongsnitt justert for Brann-tap</div>
+    </div>
+  </div>
+
+  <div class="konklusjon-box">
+    <div class="konklusjon-label">Konklusjon</div>
+    <div class="konklusjon-text"><strong>Tromsø har det tydeligst støttede kampbildet</strong> — bedre defensivt, bedre offensivt, og 0 seirer på 7 kamper for Start sier noe reelt om nivå. <strong>Den eneste ekte usikkerhetsvariabelen er Tromsøs mentale tilstand etter 0–5 mot Brann.</strong> Historisk er Tromsø robuste i bortemøter og bør hente seg inn. Start har skapt mer enn tabellen tilsier, men ikke nok til å gjøre dem til et bedre case enn Tromsø her. <strong>Tromsøs mest støttede kampbilde er kontroll via bredde og andre bølge fra midtbane.</strong></div>
+  </div>
+  <div class="verdict-cta">Tromsø favoritt — men Brann-tapet endrer ingenting med tallene.</div>
+  <div style="text-align:center;font-size:12px;color:var(--text4);padding-bottom:8px">Data: Wyscout · Analyse: Ask Christiansen · Runde 8 · 03.05.2026</div>
+</div>
+
+</div>
+
+<footer>
+  <div style="max-width:1080px;margin:0 auto;padding:0 48px 24px;text-align:left;border-top:1px solid var(--border);padding-top:24px;margin-bottom:16px;">
+    <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--text4);margin-bottom:6px;">Datagrunnlag og begrensninger</div>
+    <div style="font-size:12px;color:var(--text4);line-height:1.6;">Datagrunnlag: Wyscout team/player reports for Eliteserien 2026 per 03.05.2026. Analysen inkluderer ikke bekreftede lagoppstillinger, skader eller suspensjoner. Radarverdier er normalisert 0–10 mot dagens kamp-par — ikke absolutte Eliteserien-rankinger. Små samples tidlig i sesongen gjør at enkeltspillere og formasjonstall må tolkes med forsiktighet.</div>
+  </div>
+  IK Start vs Tromsø · Eliteserien 2026 · Runde 8 · Sør Arena · Analyse: Ask Christiansen · Data: Wyscout
+</footer>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+const GRID = 'rgba(255,255,255,0.05)', TX = '#607080';
+
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Mål/kamp', 'xG/kamp', 'Defensiv', 'Pressing', 'Pasningskvalitet', 'Duellstyrke'],
+    datasets: [
+      { label: 'IK Start', data: [3.0, 3.5, 3.5, 7.5, 3.5, 5.5], backgroundColor: 'rgba(232,200,0,0.12)', borderColor: '#f5d800', borderWidth: 2, pointBackgroundColor: '#ffe566', pointRadius: 4 },
+      { label: 'Tromsø', data: [6.0, 5.5, 8.5, 5.0, 8.0, 7.0], backgroundColor: 'rgba(192,24,26,0.15)', borderColor: '#e83030', borderWidth: 2, pointBackgroundColor: '#ff6060', pointRadius: 4 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 10, grid: { color: GRID }, ticks: { display: false }, pointLabels: { color: TX, font: { family: 'Barlow', size: 12 } }, angleLines: { color: GRID } } } }
+});
+
+new Chart(document.getElementById('xgChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Mål/kamp', 'xG/kamp', 'Innslupne/kamp'],
+    datasets: [
+      { label: 'IK Start', data: [0.71, 1.19, 2.14], backgroundColor: 'rgba(232,200,0,0.7)', borderColor: '#f5d800', borderWidth: 1 },
+      { label: 'Tromsø', data: [1.75, 2.00, 0.88], backgroundColor: 'rgba(192,24,26,0.7)', borderColor: '#e83030', borderWidth: 1 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: TX, font: { family: 'Barlow', size: 11 } } } }, scales: { x: { grid: { color: GRID }, ticks: { color: TX } }, y: { grid: { color: GRID }, ticks: { color: TX }, beginAtZero: true } } }
+});
+</script>
+</body>
+</html>
